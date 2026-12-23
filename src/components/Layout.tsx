@@ -85,7 +85,7 @@ export function Credit({ variant = "hero" }: { variant?: "hero" | "footer" }) {
       <span className="flex flex-col leading-tight">
         <span className={`text-[10.5px] font-semibold uppercase tracking-[.22em] ${dark ? "text-[#7cf0dc]" : "text-[var(--brand-2)]"}`}>Created by</span>
         <span className="font-display text-[17px] font-bold tracking-tight">Shrouk Montaser Moawad</span>
-        <span className={`text-[11.5px] ${dark ? "text-white/70" : "text-[var(--muted)]"}`}>Faculty of Science · Beni-Suef University</span>
+        <span className={`text-[11.5px] ${dark ? "text-white/85" : "text-[var(--muted)]"}`}>Faculty of Science · Beni-Suef University</span>
       </span>
     </div>
   );
@@ -141,7 +141,7 @@ export function Header(props: {
                 title={m.title}
                 onClick={() => setMode(m.id)}
                 className={`latin h-8 rounded-full px-3 text-[12px] font-bold transition ${
-                  mode === m.id ? "bg-[var(--brand)] text-white dark:text-[#04222a]" : "text-[var(--ink-soft)] hover:bg-[var(--surface-3)]"
+                  mode === m.id ? "bg-[var(--accent-strong)] text-[var(--on-accent)]" : "text-[var(--ink-soft)] hover:bg-[var(--surface-3)]"
                 }`}
               >
                 {m.label}
@@ -153,7 +153,7 @@ export function Header(props: {
             {dark ? <Icon.sun /> : <Icon.moon />}
           </button>
 
-          <button onClick={onToc} className="flex h-10 items-center gap-2 rounded-full bg-gradient-to-l from-[var(--navy-2)] to-[var(--brand-2)] px-4 text-sm font-bold text-white shadow-md transition hover:brightness-110" aria-label="فتح قائمة المحتويات">
+          <button onClick={onToc} className="flex h-10 items-center gap-2 rounded-full btn-accent px-4 text-sm font-bold shadow-md transition hover:brightness-110" aria-label="فتح قائمة المحتويات">
             <Icon.list />
             <span>المحتويات</span>
           </button>

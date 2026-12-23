@@ -46,7 +46,7 @@ export function Toc({ open, onClose, route }: { open: boolean; onClose: () => vo
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10"><Icon.list /></span>
             <div className="leading-tight">
               <div className="font-display text-lg font-extrabold">المحتويات</div>
-              <div className="text-xs text-white/70">اختر موضوعًا وسيظهر وحده في الصفحة</div>
+              <div className="text-xs text-white/85">اختر موضوعًا وسيظهر وحده في الصفحة</div>
             </div>
           </div>
           <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 transition hover:bg-white/20" aria-label="إغلاق"><Icon.close /></button>
@@ -77,7 +77,7 @@ export function Toc({ open, onClose, route }: { open: boolean; onClose: () => vo
                       <div key={c.id} className="mb-0.5">
                         <div className={`flex items-stretch rounded-xl transition ${active ? "bg-[var(--brand-soft)]" : "hover:bg-[var(--surface-3)]"}`}>
                           <a href={href.chapter(c.id)} onClick={onClose} className="flex flex-1 items-center gap-3 px-3 py-2 no-underline">
-                            <span className={`latin grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[11px] font-bold ${active ? "bg-[var(--brand)] text-white dark:text-[#04222a]" : "bg-[var(--surface-3)] text-[var(--ink-soft)]"}`}>{c.num}</span>
+                            <span className={`latin grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[11px] font-bold ${active ? "bg-[var(--accent-strong)] text-[var(--on-accent)]" : "bg-[var(--surface-3)] text-[var(--ink-soft)]"}`}>{c.num}</span>
                             <span className="min-w-0 flex-1">
                               <span className="block text-[14px] font-semibold leading-snug text-[var(--ink)]">{c.titleAr}</span>
                               {c.qCount > 0 && <span className="text-[11px] text-[var(--muted)]">{c.qCount} سؤالًا محلولًا</span>}

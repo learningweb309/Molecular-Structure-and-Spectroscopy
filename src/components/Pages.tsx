@@ -11,6 +11,7 @@ import {
   type QGroup,
 } from "../lib/data";
 import { href, type LangMode } from "../lib/router";
+import { handleMcqEvent, resetAllMcq, setupMcq, type McqStats } from "../lib/mcq";
 import { Credit, Icon, Section } from "./Layout";
 
 /* ============================ HERO ART ============================ */
@@ -57,7 +58,7 @@ function Hero(props: { eyebrow: string; title: string; subtitle: string; desc: s
           </div>
           <h1 className="font-display text-4xl font-extrabold leading-[1.25] sm:text-5xl lg:text-[3.4rem]">{props.title}</h1>
           <div className="latin mt-2 text-lg font-medium text-[#f0c15e] sm:text-xl">{props.subtitle}</div>
-          <p className="mt-5 max-w-2xl text-[1.04rem] leading-9 text-white/80">{props.desc}</p>
+          <p className="mt-5 max-w-2xl text-[1.04rem] leading-9 text-white/90">{props.desc}</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">{props.children}</div>
           <div className="mt-8">
             <Credit variant="hero" />
@@ -66,7 +67,7 @@ function Hero(props: { eyebrow: string; title: string; subtitle: string; desc: s
             {props.stats.map((s) => (
               <div key={s.l} className="leading-tight">
                 <div className="latin font-display text-3xl font-extrabold text-white">{s.n}</div>
-                <div className="text-xs text-white/65">{s.l}</div>
+                <div className="text-xs text-white/85">{s.l}</div>
               </div>
             ))}
           </div>
@@ -101,7 +102,7 @@ export function Home({ onToc }: { onToc: () => void }) {
         <a href={href.qhome()} className={btnGhost}>❓ أسئلة البورات</a>
       </Hero>
 
-      <Section className="-mt-8">
+      <Section className="relative z-10 -mt-8">
         <div className="grid gap-4 md:grid-cols-3">
           {[
             ["📖", "ترجمة وشرح", "كل فقرة إنجليزية يليها نصها العربي، مع الرموز والمعادلات مكتوبة من اليسار لليمين كما في المرجع."],
@@ -150,7 +151,7 @@ export function Home({ onToc }: { onToc: () => void }) {
             <div>
               <div className="latin text-xs font-bold uppercase tracking-[.25em] text-[#9ff3e3]">Question Bank</div>
               <h2 className="mt-1 font-display text-3xl font-extrabold">أسئلة البورات</h2>
-              <p className="mt-2 max-w-2xl leading-8 text-white/80">{totalBookQ} سؤالًا ومسألة من فصول الكتاب (1 · 2 · 6 · 7) مع ترجمة عربية وحلول ثنائية اللغة مرتّبة في خطوات، وروابط مباشرة لصفحات المصدر.</p>
+              <p className="mt-2 max-w-2xl leading-8 text-white/90">{totalBookQ} سؤالًا ومسألة من فصول الكتاب (1 · 2 · 6 · 7) مع ترجمة عربية وحلول ثنائية اللغة مرتّبة في خطوات، وروابط مباشرة لصفحات المصدر.</p>
             </div>
             <span className="inline-flex items-center gap-2 self-start rounded-full bg-white px-6 py-3 font-extrabold text-[#0b2a4d] transition group-hover:-translate-x-1">افتح الأسئلة <Icon.arrow /></span>
           </div>
@@ -172,7 +173,7 @@ function ChapterCard({ c }: { c: Chapter }) {
     <a href={href.chapter(c.id)} className="group relative flex flex-col overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 no-underline shadow-[var(--shadow-sm)] transition duration-200 hover:-translate-y-1 hover:border-[var(--brand)] hover:shadow-[var(--shadow)]">
       <div className="flex items-start justify-between">
         <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[var(--brand-soft)] text-2xl">{c.icon}</span>
-        <span className="latin font-display text-3xl font-extrabold text-[var(--surface-3)] transition group-hover:text-[var(--brand)]/40">{c.num}</span>
+        <span className="latin font-display text-3xl font-extrabold text-[var(--brand-2)] transition group-hover:text-[var(--ink)]">{c.num}</span>
       </div>
       <h3 className="mt-3 font-display text-[17px] font-extrabold leading-snug text-[var(--ink)]">{c.titleAr}</h3>
       <div className="latin text-[12px] font-medium text-[var(--muted)]">{c.titleEn}</div>
@@ -258,10 +259,10 @@ function PageBanner(props: { icon: string; num: string; titleAr: string; titleEn
             {props.crumb}
             <h1 className="font-display text-2xl font-extrabold leading-snug sm:text-3xl">{props.titleAr}</h1>
             <div className="latin mt-0.5 text-sm font-medium text-[#f0c15e]">{props.titleEn}</div>
-            {props.desc && <p className="mt-2 max-w-3xl text-sm leading-7 text-white/75">{props.desc}</p>}
+            {props.desc && <p className="mt-2 max-w-3xl text-sm leading-7 text-white/90">{props.desc}</p>}
           </div>
         </div>
-        <span className="latin font-display text-5xl font-extrabold text-white/15">{props.num}</span>
+        <span className="latin font-display text-5xl font-extrabold text-white/35">{props.num}</span>
       </div>
       {props.right && <div className="relative mt-5 flex flex-wrap items-center gap-2">{props.right}</div>}
     </div>
@@ -286,6 +287,7 @@ export function ContentPage(props: { item: Item; sub?: string; prev?: { id: stri
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<string | null>(groups[0]?.id ?? null);
   const [allOpen, setAllOpen] = useState(false);
+  const [score, setScore] = useState<McqStats>({ total: 0, answered: 0, correct: 0, wrong: 0 });
 
   const urlOf = (id: string, s?: string) => (isChapter ? href.chapter(id, s) : href.qgroup(id, s));
 
@@ -333,7 +335,26 @@ export function ContentPage(props: { item: Item; sub?: string; prev?: { id: stri
 
   useEffect(() => setAllOpen(false), [item.id]);
 
+  // interactive multiple-choice (reader can pick an option; stored solutions stay untouched)
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const on = (e: Event) => setScore((e as CustomEvent<McqStats>).detail);
+    root.addEventListener("mcq-change", on);
+    setupMcq(root);
+    return () => root.removeEventListener("mcq-change", on);
+  }, [item.id, html]);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const t = e.target as HTMLElement;
+    if (!t.classList?.contains("opt-pick") || !ref.current) return;
+    e.preventDefault();
+    handleMcqEvent(ref.current, t);
+  };
+
   const onClick = (e: React.MouseEvent) => {
+    if (ref.current && handleMcqEvent(ref.current, e.target as HTMLElement)) return;
     const btn = (e.target as HTMLElement).closest("button.reveal-answer");
     if (!btn) return;
     const art = btn.closest("article.q");
@@ -376,10 +397,10 @@ export function ContentPage(props: { item: Item; sub?: string; prev?: { id: stri
         titleEn={titleEn}
         desc={isChapter ? (item as Chapter).desc : undefined}
         crumb={
-          <nav className="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-white/65">
-            <a href={href.home()} className="text-white/80 no-underline hover:text-white">{isChapter ? "المذكرة" : "الرئيسية"}</a>
+          <nav className="mb-1 flex flex-wrap items-center gap-1.5 text-xs text-white/85">
+            <a href={href.home()} className="text-white/90 no-underline hover:text-white">{isChapter ? "المذكرة" : "الرئيسية"}</a>
             <span>/</span>
-            {isChapter ? <span>{chapterGroups.find((g) => g.id === (item as Chapter).group)?.ar}</span> : <a href={href.qhome()} className="text-white/80 no-underline hover:text-white">أسئلة البورات</a>}
+            {isChapter ? <span>{chapterGroups.find((g) => g.id === (item as Chapter).group)?.ar}</span> : <a href={href.qhome()} className="text-white/90 no-underline hover:text-white">أسئلة البورات</a>}
           </nav>
         }
         right={
@@ -392,7 +413,7 @@ export function ContentPage(props: { item: Item; sub?: string; prev?: { id: stri
             <button onClick={() => window.print()} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold text-white/90 ring-1 ring-white/20 transition hover:bg-white/20"><Icon.print className="h-4 w-4" /> طباعة / PDF</button>
             <div className="latin ms-auto flex items-center rounded-full bg-white/10 p-0.5 ring-1 ring-white/20 md:hidden" role="group">
               {(["both", "ar", "en"] as LangMode[]).map((m) => (
-                <button key={m} onClick={() => setMode(m)} className={`h-7 rounded-full px-3 text-[11px] font-bold ${mode === m ? "bg-white text-[#0b2a4d]" : "text-white/80"}`}>{m === "both" ? "ع+EN" : m === "ar" ? "ع" : "EN"}</button>
+                <button key={m} onClick={() => setMode(m)} className={`h-7 rounded-full px-3 text-[11px] font-bold ${mode === m ? "bg-white text-[#0b2a4d]" : "text-white/90"}`}>{m === "both" ? "ع+EN" : m === "ar" ? "ع" : "EN"}</button>
               ))}
             </div>
           </>
@@ -420,7 +441,17 @@ export function ContentPage(props: { item: Item; sub?: string; prev?: { id: stri
 
       <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_280px]">
         <article className="min-w-0">
-          <div key={item.id} ref={ref} onClick={onClick} className="prose-sci" dangerouslySetInnerHTML={{ __html: html }} />
+          {score.total > 0 && (
+            <div className="score-bar no-print" role="status">
+              <span>🎯 اختبر نفسك:</span>
+              <span>أجبت <b>{score.answered}</b> من <b>{score.total}</b></span>
+              <span className="ok-n">✓ {score.correct}</span>
+              <span className="bad-n">✗ {score.wrong}</span>
+              <span className="track" aria-hidden><span className="fill block" style={{ width: `${(score.answered / score.total) * 100}%` }} /></span>
+              {score.answered > 0 && <button type="button" onClick={() => ref.current && resetAllMcq(ref.current)}>مسح الاختيارات</button>}
+            </div>
+          )}
+          <div key={item.id} ref={ref} onClick={onClick} onKeyDown={onKeyDown} className="prose-sci" dangerouslySetInnerHTML={{ __html: html }} />
 
           <div className="no-print mt-12 grid gap-3 sm:grid-cols-2">
             {next ? (
