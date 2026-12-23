@@ -1,0 +1,322 @@
+export interface Sym {
+  /** الرمز كما يظهر */
+  s: string;
+  ar: string;
+  en: string;
+  /** وحدة القياس أو القيمة العددية */
+  u?: string;
+  /** قانون / علاقة */
+  eq?: string;
+  /** ملاحظة بالعربية */
+  note?: string;
+  /** صيغ بديلة للبحث داخل نص المسائل */
+  tok?: string[];
+}
+
+export interface SymCat {
+  id: string;
+  icon: string;
+  ar: string;
+  en: string;
+  hue: number;
+  items: Sym[];
+}
+
+export const SYMBOL_CATS: SymCat[] = [
+  {
+    id: "constants",
+    icon: "⚛",
+    ar: "الثوابت الأساسية",
+    en: "Fundamental Constants",
+    hue: 38,
+    items: [
+      { s: "c", ar: "سرعة الضوء في الفراغ", en: "Speed of light", u: "2.998 × 10⁸ m/s", eq: "c = λν", note: "تربط الطول الموجي بالتردد." },
+      { s: "h", ar: "ثابت بلانك", en: "Planck constant", u: "6.626 × 10⁻³⁴ J·s", eq: "E = hν", note: "أساس تكميم الطاقة." },
+      { s: "ħ", ar: "ثابت بلانك المختزل", en: "Reduced Planck constant", u: "1.055 × 10⁻³⁴ J·s", eq: "ħ = h / 2π", tok: ["ħ", "ℏ"] },
+      { s: "k_B", ar: "ثابت بولتزمان", en: "Boltzmann constant", u: "1.381 × 10⁻²³ J/K", eq: "kT = الطاقة الحرارية", note: "تظهر في توزيع بولتزمان.", tok: ["k_B", "kB"] },
+      { s: "N_A", ar: "عدد أفوجادرو", en: "Avogadro number", u: "6.022 × 10²³ mol⁻¹", tok: ["N_A", "NA"] },
+      { s: "e", ar: "شحنة الإلكترون الأولية", en: "Elementary charge", u: "1.602 × 10⁻¹⁹ C" },
+      { s: "mₑ", ar: "كتلة الإلكترون", en: "Electron mass", u: "9.109 × 10⁻³¹ kg", tok: ["mₑ", "m_e"] },
+      { s: "mₚ", ar: "كتلة البروتون", en: "Proton mass", u: "1.673 × 10⁻²⁷ kg", tok: ["mₚ", "m_p"] },
+      { s: "amu / u", ar: "وحدة الكتل الذرية", en: "Atomic mass unit", u: "1.661 × 10⁻²⁷ kg", note: "1 amu = 1/12 من كتلة ذرة ¹²C.", tok: ["amu"] },
+      { s: "ε₀", ar: "سماحية الفراغ", en: "Vacuum permittivity", u: "8.854 × 10⁻¹² F/m", tok: ["ε₀"] },
+      { s: "R", ar: "ثابت الغازات العام", en: "Gas constant", u: "8.314 J/(mol·K)", eq: "R = N_A · k_B" },
+      { s: "a₀", ar: "نصف قطر بور", en: "Bohr radius", u: "0.529 Å = 5.29 × 10⁻¹¹ m", eq: "a₀ = 4πε₀ħ² / mₑe²", tok: ["a₀"] },
+      { s: "R_H / R_∞", ar: "ثابت ريدبرج", en: "Rydberg constant", u: "109 737 cm⁻¹ (≈ 109 678 للهيدروجين)", eq: "R = mₑe⁴ / 8ε₀²h³c", tok: ["R_H", "R_∞", "R∞"] },
+      { s: "μ_B", ar: "مغنطون بور", en: "Bohr magneton", u: "9.274 × 10⁻²⁴ J/T", eq: "μ_B = eħ / 2mₑ" },
+    ],
+  },
+  {
+    id: "em",
+    icon: "🌈",
+    ar: "الإشعاع الكهرومغناطيسي",
+    en: "Electromagnetic Radiation",
+    hue: 262,
+    items: [
+      { s: "λ", ar: "الطول الموجي", en: "Wavelength", u: "m · nm · Å · μm", eq: "λ = c / ν", note: "المسافة بين قمتين متتاليتين للموجة." },
+      { s: "ν", ar: "التردد", en: "Frequency", u: "Hz = s⁻¹", eq: "ν = c / λ = E / h", note: "عدد الذبذبات في الثانية.", tok: ["ν"] },
+      { s: "ν̃", ar: "العدد الموجي", en: "Wavenumber", u: "cm⁻¹", eq: "ν̃ = 1 / λ = ν / c", note: "الأكثر استخدامًا في الطيفية لأنه يتناسب طرديًا مع الطاقة.", tok: ["ν̃", "ṽ"] },
+      { s: "ω", ar: "التردد الزاوي", en: "Angular frequency", u: "rad/s", eq: "ω = 2πν", tok: ["ω"] },
+      { s: "E", ar: "الطاقة", en: "Energy", u: "J · eV · cm⁻¹ · kJ/mol", eq: "E = hν = hc/λ = hcν̃" },
+      { s: "k⃗", ar: "متجه الموجة", en: "Wave vector", u: "m⁻¹", eq: "k = 2π / λ", tok: ["k⃗"] },
+      { s: "T", ar: "الزمن الدوري", en: "Period of the wave", u: "s", eq: "T = 1 / ν" },
+      { s: "E⃗ , B⃗", ar: "المجال الكهربائي والمغناطيسي للموجة", en: "Electric / magnetic field", note: "يتذبذبان متعامدين على بعضهما وعلى اتجاه الانتشار.", tok: ["E⃗", "B⃗"] },
+      { s: "I", ar: "شدة الإشعاع", en: "Radiation intensity", u: "W/m²", note: "الطاقة المارة عبر وحدة المساحة في وحدة الزمن." },
+      { s: "UV · Vis · IR", ar: "فوق البنفسجي · المرئي · تحت الحمراء", en: "Ultraviolet · Visible · Infrared", note: "نطاقات الطيف التي تُثير الانتقالات الإلكترونية والاهتزازية.", tok: ["UV", "Vis", "IR"] },
+      { s: "MW · RF", ar: "ميكروويف · راديو", en: "Microwave · Radio-frequency", note: "الميكروويف ↔ الدوران · الراديو ↔ الرنين النووي.", tok: ["MW", "RF"] },
+    ],
+  },
+  {
+    id: "units",
+    icon: "📏",
+    ar: "الوحدات والتحويلات",
+    en: "Units & Conversions",
+    hue: 190,
+    items: [
+      { s: "Å", ar: "أنجستروم", en: "Angstrom", u: "1 Å = 10⁻¹⁰ m = 0.1 nm", tok: ["Å"] },
+      { s: "nm", ar: "نانومتر", en: "Nanometre", u: "1 nm = 10⁻⁹ m = 10 Å" },
+      { s: "μm", ar: "ميكرومتر", en: "Micrometre", u: "1 μm = 10⁻⁶ m = 10⁻⁴ cm", note: "ṽ(cm⁻¹) = 10⁴ / λ(μm)", tok: ["μm", "µm"] },
+      { s: "cm⁻¹", ar: "سنتيمتر مقلوب (وحدة العدد الموجي)", en: "Reciprocal centimetre", u: "1 cm⁻¹ = 1.986 × 10⁻²³ J", note: "ṽ = 10⁷ / λ(nm)", tok: ["cm⁻¹"] },
+      { s: "Hz", ar: "هرتز", en: "Hertz", u: "1 Hz = 1 s⁻¹ · 1 GHz = 10⁹ Hz" },
+      { s: "eV", ar: "إلكترون فولت", en: "Electron-volt", u: "1 eV = 1.602 × 10⁻¹⁹ J = 8065.5 cm⁻¹ = 96.485 kJ/mol" },
+      { s: "kJ/mol", ar: "كيلوجول لكل مول", en: "Kilojoule per mole", u: "1 kJ/mol = 83.59 cm⁻¹ = 0.01036 eV" },
+      { s: "D", ar: "ديباي (وحدة ثنائي القطب)", en: "Debye", u: "1 D = 3.336 × 10⁻³⁰ C·m", note: "يُقاس به عزم ثنائي القطب الدائم للجزيء." },
+      { s: "bar · atm · Torr", ar: "وحدات الضغط", en: "Pressure units", u: "1 atm = 1.013 bar = 760 Torr" },
+      { s: "K", ar: "كلفن", en: "Kelvin", u: "T(K) = T(°C) + 273.15", tok: ["K"] },
+      { s: "10ⁿ", ar: "الصيغة العلمية", en: "Scientific notation", note: "تذكّر: إشارة الأس السالب تعني الكسر، وجمع الأسس عند الضرب." },
+    ],
+  },
+  {
+    id: "width",
+    icon: "📈",
+    ar: "عرض الخط الطيفي والتوسّع",
+    en: "Line Width & Broadening",
+    hue: 12,
+    items: [
+      { s: "Δν", ar: "عرض الخط (بالتردد)", en: "Line width (frequency)", u: "Hz", eq: "Δν ≈ 1 / (2πτ)", tok: ["Δν"] },
+      { s: "Δλ", ar: "عرض الخط (بالطول الموجي)", en: "Line width (wavelength)", u: "m · nm", eq: "Δλ = λ²Δν / c", tok: ["Δλ"] },
+      { s: "Δν̃", ar: "عرض الخط (بالعدد الموجي)", en: "Line width (wavenumber)", u: "cm⁻¹", eq: "Δν̃ = Δν / c", tok: ["Δν̃", "Δṽ"] },
+      { s: "τ", ar: "عمر الحالة المثارة", en: "Lifetime of excited state", u: "s", eq: "τ = 1 / A₂₁", note: "كلما قصر العمر اتّسع الخط الطيفي.", tok: ["τ"] },
+      { s: "ΔE · Δt ≥ ħ/2", ar: "مبدأ عدم التحديد للطاقة والزمن", en: "Energy–time uncertainty", note: "أصل العرض الطبيعي للخط الطيفي.", tok: ["ΔE"] },
+      { s: "FWHM", ar: "العرض عند منتصف الارتفاع", en: "Full width at half maximum", note: "المقياس القياسي لعرض أي خط طيفي." },
+      { s: "Γ", ar: "معدل الانحلال / عامل التخميد", en: "Decay rate / damping", u: "s⁻¹", tok: ["Γ"] },
+      { s: "Doppler", ar: "توسّع دوبلر", en: "Doppler broadening", eq: "Δν_D = (2ν₀/c)·√(2kT ln2 / m)", note: "ناتج عن الحركة الحرارية للجزيئات." },
+      { s: "Pressure", ar: "توسّع الضغط (التصادمات)", en: "Pressure / collision broadening", note: "يزداد بزيادة الضغط وعدد التصادمات." },
+    ],
+  },
+  {
+    id: "emission",
+    icon: "💡",
+    ar: "الامتصاص والانبعاث والليزر",
+    en: "Absorption, Emission & Lasers",
+    hue: 48,
+    items: [
+      { s: "A₂₁", ar: "معامل أينشتاين للانبعاث التلقائي", en: "Einstein A (spontaneous emission)", u: "s⁻¹", eq: "A₂₁ = 8πhν³ B₂₁ / c³", tok: ["A₂₁"] },
+      { s: "B₂₁", ar: "معامل أينشتاين للانبعاث المحفَّز", en: "Einstein B (stimulated emission)", u: "m³/(J·s²)", tok: ["B₂₁"] },
+      { s: "B₁₂", ar: "معامل أينشتاين للامتصاص", en: "Einstein B (absorption)", eq: "g₁B₁₂ = g₂B₂₁", tok: ["B₁₂"] },
+      { s: "N₁ , N₂", ar: "عدد الجزيئات في المستوى 1 و 2", en: "Populations of levels 1 and 2", eq: "N₂/N₁ = (g₂/g₁) e^(−ΔE/kT)", tok: ["N₁", "N₂"] },
+      { s: "g", ar: "درجة الانحلال (التعدد)", en: "Degeneracy", note: "عدد الحالات التي لها نفس الطاقة.", tok: ["g₁", "g₂"] },
+      { s: "ρ(ν)", ar: "كثافة طاقة الإشعاع", en: "Radiation energy density", u: "J·s/m³", eq: "ρ(ν) = 8πhν³ / c³ · 1/(e^(hν/kT) − 1)", tok: ["ρ(ν)", "ρ"] },
+      { s: "Population inversion", ar: "انقلاب التعداد", en: "Population inversion", eq: "N₂ > N₁", note: "الشرط الأساسي لعمل الليزر.", tok: ["inversion"] },
+      { s: "LASER", ar: "تضخيم الضوء بالانبعاث المحفَّز", en: "Light Amplification by Stimulated Emission of Radiation", tok: ["laser", "LASER"] },
+      { s: "τ_sp", ar: "العمر الإشعاعي (التلقائي)", en: "Spontaneous lifetime", u: "s", eq: "τ_sp = 1 / A₂₁", tok: ["τ_sp"] },
+    ],
+  },
+  {
+    id: "quantum",
+    icon: "🌀",
+    ar: "ميكانيكا الكمّ",
+    en: "Quantum Mechanics",
+    hue: 290,
+    items: [
+      { s: "ψ", ar: "الدالة الموجية", en: "Wavefunction", note: "تحمل كل معلومات النظام الكمّي.", tok: ["ψ"] },
+      { s: "Ψ(x,t)", ar: "الدالة الموجية المعتمدة على الزمن", en: "Time-dependent wavefunction", eq: "iħ ∂Ψ/∂t = ĤΨ", tok: ["Ψ"] },
+      { s: "|ψ|²", ar: "كثافة الاحتمال", en: "Probability density", eq: "∫|ψ|² dτ = 1", note: "شرط المعايرة (Normalization).", tok: ["|ψ|²", "ψ²"] },
+      { s: "Ĥ", ar: "مؤثر هاملتون (الطاقة الكلية)", en: "Hamiltonian operator", eq: "Ĥ = T̂ + V̂ = −(ħ²/2m)∇² + V", tok: ["Ĥ"] },
+      { s: "Ĥψ = Eψ", ar: "معادلة شرودنجر المستقلة عن الزمن", en: "Time-independent Schrödinger equation", note: "تعطي مستويات الطاقة E والدوال الموجية ψ." },
+      { s: "Â , B̂ , Ô", ar: "المؤثرات الكمّية", en: "Quantum operators", note: "القبعة ^ تعني «مؤثر» يعمل على الدالة الموجية.", tok: ["Â", "B̂", "Ô"] },
+      { s: "p̂", ar: "مؤثر كمية الحركة", en: "Momentum operator", eq: "p̂ = −iħ ∂/∂x", tok: ["p̂"] },
+      { s: "⟨A⟩", ar: "القيمة المتوقعة", en: "Expectation value", eq: "⟨A⟩ = ∫ψ* Â ψ dτ", tok: ["⟨A⟩", "⟨", "⟩"] },
+      { s: "⟨ψ|  |ψ⟩", ar: "رمز ديراك (برا - كيت)", en: "Dirac bra–ket notation", eq: "⟨ψᵢ|ψⱼ⟩ = δᵢⱼ" },
+      { s: "[Â, B̂]", ar: "المبدّل (Commutator)", en: "Commutator", eq: "[Â,B̂] = ÂB̂ − B̂Â", note: "إذا كان = 0 يمكن قياس الكميتين معًا بدقة." },
+      { s: "∇²", ar: "مؤثر لابلاس", en: "Laplacian operator", eq: "∂²/∂x² + ∂²/∂y² + ∂²/∂z²", tok: ["∇"] },
+      { s: "δᵢⱼ", ar: "دلتا كرونكر (التعامد والمعايرة)", en: "Kronecker delta", eq: "δᵢⱼ = 1 إذا i = j ، 0 إذا i ≠ j" },
+      { s: "n", ar: "العدد الكمّي الرئيسي", en: "Principal quantum number", note: "1, 2, 3, … يحدّد مستوى الطاقة." },
+      { s: "V(x)", ar: "طاقة الوضع", en: "Potential energy", u: "J" },
+      { s: "L", ar: "عرض الصندوق / الطول", en: "Box length", u: "m", eq: "Eₙ = n²h² / 8mL²", note: "جسيم في صندوق أحادي البعد." },
+      { s: "x , p", ar: "الموضع وكمية الحركة", en: "Position & momentum", eq: "Δx·Δp ≥ ħ/2", note: "مبدأ هايزنبرج لعدم التحديد.", tok: ["Δx", "Δp"] },
+      { s: "Zero-point energy", ar: "طاقة نقطة الصفر", en: "Zero-point energy", eq: "E₀ = ½hν", note: "أدنى طاقة ممكنة؛ لا تساوي صفرًا أبدًا." },
+    ],
+  },
+  {
+    id: "atom",
+    icon: "🔬",
+    ar: "الذرّة وطيف الهيدروجين",
+    en: "Hydrogen Atom & Atomic Spectra",
+    hue: 160,
+    items: [
+      { s: "n", ar: "العدد الكمّي الرئيسي", en: "Principal quantum number", note: "n = 1, 2, 3, …" },
+      { s: "l (ℓ)", ar: "العدد الكمّي المداري", en: "Orbital angular momentum number", eq: "l = 0, 1, …, n−1", note: "s, p, d, f ↔ 0, 1, 2, 3", tok: ["ℓ"] },
+      { s: "mₗ", ar: "العدد الكمّي المغناطيسي", en: "Magnetic quantum number", eq: "mₗ = −l, …, 0, …, +l", tok: ["mₗ", "m_l"] },
+      { s: "mₛ", ar: "عدد اللف المغزلي", en: "Spin magnetic quantum number", eq: "mₛ = ±½", tok: ["mₛ", "m_s"] },
+      { s: "s", ar: "عدد اللف المغزلي (للإلكترون)", en: "Spin quantum number", u: "½" },
+      { s: "j", ar: "العدد الكمّي للزخم الزاوي الكلي", en: "Total angular momentum number", eq: "j = l ± s" },
+      { s: "Z", ar: "العدد الذري", en: "Atomic number / nuclear charge" },
+      { s: "Eₙ", ar: "طاقة المستوى n في الهيدروجين", en: "Energy of level n", eq: "Eₙ = −13.6 eV / n² = −R_H hc / n²", tok: ["Eₙ", "E_n"] },
+      { s: "1/λ = R(1/n₁² − 1/n₂²)", ar: "معادلة ريدبرج", en: "Rydberg formula", note: "تعطي أطوال موجات خطوط الهيدروجين." },
+      { s: "r , θ , φ", ar: "الإحداثيات الكروية", en: "Spherical coordinates", note: "تُستخدم لفصل متغيرات دالة الهيدروجين.", tok: ["θ", "φ"] },
+      { s: "Rₙₗ(r)", ar: "الجزء الشعاعي من الدالة الموجية", en: "Radial wavefunction", tok: ["Rₙₗ"] },
+      { s: "Yₗᵐ(θ,φ)", ar: "التوافقيات الكروية (الجزء الزاوي)", en: "Spherical harmonics", tok: ["Yₗᵐ", "Y"] },
+      { s: "Lyman · Balmer · Paschen", ar: "متسلسلات الهيدروجين", en: "Hydrogen series", note: "n₁ = 1 (UV) · 2 (مرئي) · 3 (IR) · 4 Brackett · 5 Pfund", tok: ["Lyman", "Balmer", "Paschen", "Brackett", "Pfund"] },
+      { s: "²ˢ⁺¹L_J", ar: "رمز الحد الطيفي (Term symbol)", en: "Term symbol", note: "S: اللف الكلي · L: الزخم المداري الكلي (S,P,D,F) · J: الكلي." },
+      { s: "Δl = ±1", ar: "قاعدة الاختيار الذرية", en: "Atomic selection rule", note: "Δm = 0, ±1 أيضًا.", tok: ["Δl"] },
+    ],
+  },
+  {
+    id: "rotation",
+    icon: "🔄",
+    ar: "الطيفية الدورانية",
+    en: "Rotational Spectroscopy",
+    hue: 205,
+    items: [
+      { s: "J", ar: "العدد الكمّي الدوراني", en: "Rotational quantum number", eq: "J = 0, 1, 2, …", note: "ينتقل بين المستويات بقاعدة ΔJ = ±1.", tok: ["J"] },
+      { s: "M_J", ar: "العدد الكمّي المغناطيسي الدوراني", en: "Magnetic rotational quantum number", eq: "M_J = −J, …, +J", tok: ["M_J"] },
+      { s: "B", ar: "ثابت الدوران", en: "Rotational constant", u: "cm⁻¹ · Hz · J", eq: "B = h / 8π²cI  (cm⁻¹)", note: "كلما كبر عزم القصور صغر B.", tok: ["B"] },
+      { s: "I", ar: "عزم القصور", en: "Moment of inertia", u: "kg·m²", eq: "I = μr² = m₁m₂r² / (m₁+m₂)", tok: ["I"] },
+      { s: "μ", ar: "الكتلة المختزلة", en: "Reduced mass", u: "kg · amu", eq: "μ = m₁m₂ / (m₁ + m₂)", note: "تحوّل مسألة جسمين إلى جسم واحد.", tok: ["μ"] },
+      { s: "r , r_e , R", ar: "طول الرابطة (الاتزان)", en: "Bond length (equilibrium)", u: "Å · m", tok: ["r_e", "rₑ"] },
+      { s: "F(J)", ar: "الحد الدوراني", en: "Rotational term value", u: "cm⁻¹", eq: "F(J) = BJ(J+1) − DJ²(J+1)²", tok: ["F(J)"] },
+      { s: "E_J", ar: "طاقة المستوى الدوراني J", en: "Rotational energy", u: "J", eq: "E_J = ħ²J(J+1) / 2I = hcBJ(J+1)", tok: ["E_J"] },
+      { s: "ν̃_J→J+1", ar: "موضع خط الامتصاص الدوراني", en: "Rotational line position", u: "cm⁻¹", eq: "ν̃ = 2B(J+1)", note: "الخطوط متساوية البعد، الفاصل بينها 2B." },
+      { s: "2B", ar: "الفاصل بين خطوط الدوران المتتالية", en: "Line spacing", u: "cm⁻¹" },
+      { s: "ΔJ = ±1", ar: "قاعدة الاختيار الدورانية", en: "Rotational selection rule", note: "مع شرط وجود عزم ثنائي قطب دائم (μ ≠ 0).", tok: ["ΔJ"] },
+      { s: "2J + 1", ar: "درجة انحلال المستوى J", en: "Degeneracy of level J", note: "عدد قيم M_J الممكنة." },
+      { s: "J_max", ar: "المستوى الأكثر تعدادًا", en: "Most populated level", eq: "J_max = √(kT / 2hcB) − ½", tok: ["J_max"] },
+      { s: "N_J / N₀", ar: "التعداد النسبي (توزيع بولتزمان)", en: "Relative population", eq: "(2J+1) e^(−hcBJ(J+1)/kT)", tok: ["N_J"] },
+      { s: "D̃ (D)", ar: "ثابت التشوّه الطردي المركزي", en: "Centrifugal distortion constant", u: "cm⁻¹", note: "أصغر بكثير من B؛ تظهر عند J الكبيرة. (لا تخلط مع ديباي D)" },
+      { s: "Iₐ , I_b , I_c", ar: "عزوم القصور الرئيسية الثلاثة", en: "Principal moments of inertia", note: "تصنيف الجزيئات: خطي، كروي، متماثل، غير متماثل.", tok: ["Iₐ", "I_b", "I_c"] },
+      { s: "A , B , C", ar: "ثوابت الدوران حول المحاور الثلاثة", en: "Rotational constants (3 axes)" },
+      { s: "μ ≠ 0", ar: "شرط النشاط الميكروويفي", en: "Microwave-active condition", note: "H₂, N₂, O₂, CO₂ غير نشطة؛ HCl, CO, H₂O نشطة.", tok: ["μ ≠ 0"] },
+      { s: "Ĵ² , Ĵ_z", ar: "مؤثرا الزخم الزاوي الدوراني", en: "Angular momentum operators", eq: "Ĵ²Y = ħ²J(J+1)Y", tok: ["Ĵ"] },
+    ],
+  },
+  {
+    id: "vibration",
+    icon: "〰",
+    ar: "الطيفية الاهتزازية",
+    en: "Vibrational Spectroscopy",
+    hue: 340,
+    items: [
+      { s: "v", ar: "العدد الكمّي الاهتزازي", en: "Vibrational quantum number", eq: "v = 0, 1, 2, …", tok: ["v"] },
+      { s: "k", ar: "ثابت القوة للرابطة", en: "Force constant", u: "N/m", eq: "F = −kx", note: "تقيس صلابة الرابطة." },
+      { s: "ν₀ , ν_vib", ar: "تردد الاهتزاز الأساسي", en: "Fundamental vibrational frequency", u: "Hz", eq: "ν = (1/2π)√(k/μ)", tok: ["ν₀", "ν_vib"] },
+      { s: "ν̃ = (1/2πc)√(k/μ)", ar: "العدد الموجي للاهتزاز", en: "Vibrational wavenumber", u: "cm⁻¹", note: "يزداد مع قوة الرابطة ويقل مع الكتلة المختزلة." },
+      { s: "E_v", ar: "طاقة المستوى الاهتزازي (توافقي)", en: "Harmonic vibrational energy", eq: "E_v = (v + ½)hν", note: "مستويات متساوية البعد.", tok: ["E_v"] },
+      { s: "G(v)", ar: "الحد الاهتزازي", en: "Vibrational term value", u: "cm⁻¹", eq: "G(v) = ω_e(v+½) − ω_e x_e(v+½)²", tok: ["G(v)"] },
+      { s: "ω_e", ar: "ثابت الاهتزاز التوافقي", en: "Harmonic wavenumber", u: "cm⁻¹", tok: ["ω_e", "ωₑ"] },
+      { s: "x_e (ω_e x_e)", ar: "ثابت اللاتوافقية", en: "Anharmonicity constant", note: "x_e ≪ 1 ، ويقرّب المستويات من بعضها كلما ارتفع v.", tok: ["x_e", "xₑ"] },
+      { s: "D_e , D₀", ar: "طاقة التفكك (من القاع / من نقطة الصفر)", en: "Dissociation energy", eq: "D₀ = D_e − ½ν̃", tok: ["D_e", "D₀"] },
+      { s: "Morse", ar: "جهد مورس", en: "Morse potential", eq: "V(r) = D_e[1 − e^(−a(r−r_e))]²", note: "يصف التفكك والالتواء اللاتوافقي." },
+      { s: "3N − 6 / 3N − 5", ar: "عدد أنماط الاهتزاز", en: "Number of vibrational modes", note: "غير خطي: 3N−6 · خطي: 3N−5 (N = عدد الذرات)." },
+      { s: "N", ar: "عدد الذرات في الجزيء", en: "Number of atoms" },
+      { s: "Q", ar: "الإحداثي العادي (Normal coordinate)", en: "Normal coordinate", tok: ["Q"] },
+      { s: "dμ/dQ ≠ 0", ar: "شرط النشاط في الأشعة تحت الحمراء", en: "IR-active condition", note: "يجب أن يتغيّر ثنائي القطب أثناء الاهتزاز.", tok: ["dμ/dQ"] },
+      { s: "Δv = ±1", ar: "قاعدة الاختيار الاهتزازية (توافقي)", en: "Vibrational selection rule", note: "في اللاتوافقي: Δv = ±1, ±2, ±3 (النغمات التوافقية).", tok: ["Δv"] },
+      { s: "ν_s · ν_as · δ", ar: "تمطيط متماثل · غير متماثل · انحناء", en: "Symmetric · asymmetric stretch · bend", tok: ["ν_s", "ν_as", "δ"] },
+      { s: "Overtone", ar: "النغمة التوافقية", en: "Overtone", note: "انتقال Δv = 2, 3, … وهي أضعف من الأساسي." },
+      { s: "Hot band", ar: "الشريط الساخن", en: "Hot band", note: "انتقال يبدأ من v = 1 بدل v = 0." },
+      { s: "ρ = √(μ / μ′)", ar: "نسبة الإزاحة الإيزوتوبية", en: "Isotope shift ratio", note: "ν̃′ = ν̃·√(μ/μ′) : الأثقل يهتز بتردد أقل.", tok: ["ρ"] },
+      { s: "Fundamental", ar: "الانتقال الأساسي", en: "Fundamental transition", note: "v = 0 → 1" },
+    ],
+  },
+  {
+    id: "rovib",
+    icon: "🧬",
+    ar: "الطيف الاهتزازي–الدوراني",
+    en: "Rovibrational Spectroscopy",
+    hue: 120,
+    items: [
+      { s: "J″ , J′", ar: "العدد الدوراني للمستوى السفلي والعلوي", en: "Lower / upper rotational level", tok: ["J″", "J′", "J''"] },
+      { s: "B″ , B′", ar: "ثابت الدوران في المستوى السفلي والعلوي", en: "Rotational constant (lower / upper)", note: "B′ < B″ لأن الرابطة تطول في الحالة المثارة.", tok: ["B″", "B′"] },
+      { s: "R-branch", ar: "الفرع R", en: "R-branch", eq: "ΔJ = +1", note: "خطوط على يمين مركز الحزمة (طاقة أعلى)." },
+      { s: "P-branch", ar: "الفرع P", en: "P-branch", eq: "ΔJ = −1", note: "خطوط على يسار مركز الحزمة (طاقة أقل)." },
+      { s: "Q-branch", ar: "الفرع Q", en: "Q-branch", eq: "ΔJ = 0", note: "يظهر فقط للجزيئات ذات اللف الإلكتروني الزاوي (مثل NO)، وغائب في HCl, CO." },
+      { s: "ν̃₀", ar: "أصل الحزمة (الفجوة الصفرية)", en: "Band origin", u: "cm⁻¹", note: "مكان الفراغ الذي يقع بين P(1) و R(0).", tok: ["ν̃₀"] },
+      { s: "α_e", ar: "ثابت التزاوج دوران–اهتزاز", en: "Vibration–rotation coupling constant", eq: "B_v = B_e − α_e(v + ½)", tok: ["α_e", "αₑ", "α"] },
+      { s: "B_v , B_e", ar: "ثابت الدوران في المستوى v / عند الاتزان", en: "Rotational constant in level v / at equilibrium", tok: ["B_v", "B_e"] },
+      { s: "ν̃_R(J) · ν̃_P(J)", ar: "مواضع خطوط الفرعين R و P", en: "Line positions", eq: "ν̃_R = ν̃₀ + 2B(J+1) · ν̃_P = ν̃₀ − 2BJ", tok: ["ν̃_R", "ν̃_P"] },
+    ],
+  },
+  {
+    id: "intensity",
+    icon: "📊",
+    ar: "الشدة والامتصاص والإحصاء",
+    en: "Intensity, Absorption & Statistics",
+    hue: 85,
+    items: [
+      { s: "A", ar: "الامتصاصية", en: "Absorbance", eq: "A = log₁₀(I₀/I) = εcℓ", note: "قانون بير–لامبرت." },
+      { s: "T %", ar: "النفاذية", en: "Transmittance", eq: "T = I / I₀ ، A = −log T" },
+      { s: "ε", ar: "معامل الامتصاص المولاري", en: "Molar absorptivity", u: "L·mol⁻¹·cm⁻¹", tok: ["ε"] },
+      { s: "ℓ", ar: "طول مسار الضوء في العيّنة", en: "Path length", u: "cm" },
+      { s: "c (تركيز)", ar: "التركيز المولاري", en: "Concentration", u: "mol/L", note: "لا تخلط مع سرعة الضوء c." },
+      { s: "I₀ , I", ar: "شدة الضوء الساقط والنافذ", en: "Incident / transmitted intensity", tok: ["I₀"] },
+      { s: "μ_fi", ar: "عزم الانتقال", en: "Transition dipole moment", eq: "μ_fi = ⟨ψ_f| μ̂ |ψ_i⟩", note: "إذا كان = 0 فالانتقال محرَّم.", tok: ["μ_fi"] },
+      { s: "q (Z)", ar: "دالة التجزئة", en: "Partition function", note: "مجموع عوامل بولتزمان لكل المستويات.", tok: ["q", "Z"] },
+      { s: "e^(−ΔE/kT)", ar: "عامل بولتزمان", en: "Boltzmann factor", note: "نسبة التعداد بين مستويين." },
+      { s: "Allowed / Forbidden", ar: "انتقال مسموح / محرَّم", en: "Allowed / forbidden transition", note: "تحدده قاعدة الاختيار وعزم الانتقال." },
+    ],
+  },
+  {
+    id: "math",
+    icon: "∑",
+    ar: "الرموز الرياضية والمنطقية",
+    en: "Mathematical & Logical Symbols",
+    hue: 220,
+    items: [
+      { s: "Δ", ar: "التغيّر / الفرق", en: "Change in / difference", note: "ΔE = E₂ − E₁" , tok: ["Δ"] },
+      { s: "δ", ar: "تغيّر صغير جدًا / دالة دلتا", en: "Small change / delta function" },
+      { s: "∂", ar: "المشتقة الجزئية", en: "Partial derivative", eq: "∂f/∂x" , tok: ["∂"] },
+      { s: "∫", ar: "التكامل", en: "Integral", tok: ["∫"] },
+      { s: "Σ", ar: "المجموع", en: "Summation", tok: ["Σ"] },
+      { s: "∝", ar: "يتناسب طرديًا مع", en: "Proportional to", eq: "E ∝ ν", tok: ["∝"] },
+      { s: "≈", ar: "يساوي تقريبًا", en: "Approximately equal", tok: ["≈"] },
+      { s: "≠", ar: "لا يساوي", en: "Not equal", tok: ["≠"] },
+      { s: "≡", ar: "يطابق / تعريف", en: "Identical to / defined as", tok: ["≡"] },
+      { s: "≫  ≪", ar: "أكبر بكثير / أصغر بكثير", en: "Much greater / much less", tok: ["≫", "≪"] },
+      { s: "≥  ≤", ar: "أكبر من أو يساوي / أصغر من أو يساوي", en: "Greater or equal / less or equal", tok: ["≥", "≤"] },
+      { s: "±", ar: "زائد أو ناقص", en: "Plus or minus", tok: ["±"] },
+      { s: "∞", ar: "ما لا نهاية", en: "Infinity", tok: ["∞"] },
+      { s: "√", ar: "الجذر التربيعي", en: "Square root", tok: ["√"] },
+      { s: "π", ar: "النسبة التقريبية (3.14159)", en: "Pi", tok: ["π"] },
+      { s: "e^x", ar: "الدالة الأسية (e = 2.718)", en: "Exponential function" },
+      { s: "i", ar: "الوحدة التخيلية √(−1)", en: "Imaginary unit" },
+      { s: "ψ*", ar: "المرافق المركّب للدالة", en: "Complex conjugate" },
+      { s: "→  ⟹", ar: "ينتج عنه / إذن (تحويل)", en: "Leads to / implies", note: "تُستخدم في الحلول للانتقال من خطوة لأخرى.", tok: ["⟹", "→"] },
+      { s: "∴", ar: "إذن (نتيجة)", en: "Therefore", note: "تسبق النتيجة النهائية." },
+      { s: "∵", ar: "لأن / بما أن", en: "Because / since", note: "تسبق السبب أو المعطى." },
+      { s: "✓  ✗", ar: "صحيح / خطأ (أو نشط / غير نشط)", en: "Correct / incorrect", tok: ["✓", "✗"] },
+      { s: "⊥  ∥", ar: "عمودي على / موازي لـ", en: "Perpendicular / parallel", tok: ["⊥"] },
+      { s: "⊗", ar: "الضرب الاتجاهي", en: "Cross / tensor product", tok: ["⊗"] },
+    ],
+  },
+];
+
+export interface LegendItem {
+  tag: string;
+  tagEn: string;
+  icon: string;
+  ar: string;
+  en: string;
+  hue: number;
+}
+
+/** دليل قراءة الحلول */
+export const SOLUTION_LEGEND: LegendItem[] = [
+  { tag: "المعطيات", tagEn: "Given", icon: "📋", ar: "كل القيم والبيانات الواردة في نص السؤال، تحت بعضها مع الرمز والمعنى والوحدة.", en: "All values stated in the problem, stacked with symbol, meaning and unit.", hue: 215 },
+  { tag: "المطلوب", tagEn: "Required", icon: "🎯", ar: "السؤال المحدّد الذي يجب الوصول إليه.", en: "The exact quantity or statement to be found.", hue: 265 },
+  { tag: "القانون", tagEn: "Law", icon: "⚖️", ar: "العلاقة أو القاعدة المستخدمة في الحل.", en: "The formula or principle used.", hue: 170 },
+  { tag: "بما أن", tagEn: "Since", icon: "∵", ar: "السبب أو المقدّمة التي نبدأ منها.", en: "The premise we start from.", hue: 35 },
+  { tag: "ثم", tagEn: "Then", icon: "➜", ar: "خطوة وسيطة تربط المقدّمة بالنتيجة.", en: "An intermediate step linking premise to result.", hue: 200 },
+  { tag: "إذن", tagEn: "Therefore", icon: "∴", ar: "النتيجة المترتبة على الخطوات السابقة.", en: "The consequence of the previous steps.", hue: 150 },
+  { tag: "النتيجة النهائية", tagEn: "Final answer", icon: "✅", ar: "الإجابة النهائية داخل الإطار الأخضر.", en: "The final answer in the green box.", hue: 140 },
+];
